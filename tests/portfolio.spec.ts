@@ -43,10 +43,10 @@ test.describe('The Games page journey', () => {
       const list = region.locator('.group__grid');
       await expect(list).toHaveAttribute('role', 'list');
       const cards = list.locator('.card');
-      await expect(cards).toHaveCount(7);
+      await expect(cards).toHaveCount(6);
       const rows = list.locator('[data-card-toggle]');
       // every row a button with the game's name, a chevron, its panel, at least 44px tall; all folded
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 6; i++) {
         const row = rows.nth(i);
         await expect(row).toBeVisible();
         await expect(row).toHaveAttribute('aria-expanded', 'false');
@@ -83,7 +83,7 @@ test.describe('The Games page journey', () => {
       await cards.nth(2).evaluate((el) => el.scrollIntoView({ block: 'center' }));
       await expect(cards.nth(2)).toHaveClass(/is-scanned/, { timeout: 4000 });
       await page.waitForTimeout(1500);
-      for (const i of [1, 3, 5, 6]) await expect(cards.nth(i)).not.toHaveClass(/is-scanned/);
+      for (const i of [1, 3, 5]) await expect(cards.nth(i)).not.toHaveClass(/is-scanned/);
       // a second tap folds it
       await rows.nth(2).click();
       await expect(rows.nth(2)).toHaveAttribute('aria-expanded', 'false');
@@ -108,7 +108,7 @@ test.describe('The Games page journey', () => {
       await page.waitForTimeout(300);
       expect(await list.evaluate((el) => getComputedStyle(el).display)).toBe('grid');
       await expect(rows.first()).toBeHidden();
-      for (let i = 0; i < 7; i++) await expect(cards.nth(i).locator('.card__store')).toBeVisible();
+      for (let i = 0; i < 6; i++) await expect(cards.nth(i).locator('.card__store')).toBeVisible();
     });
   }
 
@@ -172,7 +172,7 @@ test.describe('The Games page journey', () => {
     await page.goto('/portfolio/');
     await noSmooth(page);
     const entrances = page.locator('.group__head[data-enter], .card[data-enter]');
-    expect(await entrances.count()).toBe(24);
+    expect(await entrances.count()).toBe(23);
     await expect(page.locator('[data-land], [data-landing], .is-landed')).toHaveCount(0);
     // a card entering at the foot of the screen shows straight away, with no shot involved
     const third = page.locator('.card').nth(5);
@@ -199,7 +199,7 @@ test.describe('The Games page journey', () => {
       seen = await onScreen();
       expect(seen.every(Boolean), `at ${s}: every card on screen is shown`).toBe(true);
     }
-    await expect(entrances.locator(':scope.is-in')).toHaveCount(24, { timeout: 1500 });
+    await expect(entrances.locator(':scope.is-in')).toHaveCount(23, { timeout: 1500 });
   });
 
   test('a settled card with a clear line of fire gets one shot: a pixel bolt from the nose to its logo, a muzzle flash, a burst at the hit, then the card flashes, a scan band sweeps it and a PASS stamp stays; one at a time, cards only, each once', async ({ page }) => {
@@ -547,7 +547,7 @@ for (const [width, height] of [
     const lastCard = await page.locator('.card').last().evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
     expect(await others.evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBeGreaterThan(lastCard);
     // the intro counts the companies the games were tested at
-    await expect(page.locator('.work__lead')).toHaveText(/^Twenty titles across four companies, /);
+    await expect(page.locator('.work__lead')).toHaveText(/^Nineteen titles across four companies, /);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }
@@ -629,7 +629,7 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) {
         };
       }),
     );
-    expect(looks).toHaveLength(20);
+    expect(looks).toHaveLength(19);
     // one look, whatever the company (a part a card does not have, such as "via", is skipped)
     for (const k of Object.keys(looks[0].shared)) {
       const seen = new Set(looks.map((l) => l.shared[k]).filter(Boolean));
@@ -705,7 +705,7 @@ test('a logo that spells the name stands for the title on the card (the title ke
       return { title: h.textContent!.trim(), tag: h.tagName, hidden: h.classList.contains('visually-hidden'), w: r.width, h: r.height, logo: el.querySelectorAll('.card__logo img, .card__wordmark').length, wordmark: el.querySelector('.card__wordmark')?.textContent?.trim() };
     }),
   );
-  expect(cards).toHaveLength(20);
+  expect(cards).toHaveLength(19);
   const visible = cards.filter((c) => !c.hidden).map((c) => c.title).sort();
   expect(visible).toEqual(['CLAWPUNK', 'Gang of Frogs', 'Guildford Castle VR', 'Londinium: AD 215']);
   // every wordmark card: the name once in sight (the wordmark), the title hidden

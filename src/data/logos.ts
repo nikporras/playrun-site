@@ -27,7 +27,6 @@ export const namedLogos = new Set([
   'jurassic-world-aftermath',
   'lous-lagoon',
   'nba-2k21',
-  'pathfinder-abomination-vaults',
   'space-pirate-trainer',
   'synapse',
   'the-climb-2',

@@ -8,11 +8,11 @@ import sitemap from '@astrojs/sitemap';
 
 // The portfolio no longer has a page per game: every card links to the game's store page. The old
 // /portfolio/<game> addresses send visitors to the portfolio, one redirect per project file, plus
-// the one slug that was renamed.
+// the one slug that was renamed and the one title that was removed.
 const projectSlugs = readdirSync('./src/content/projects')
   .filter((f) => f.endsWith('.md'))
   .map((f) => f.replace(/\.md$/, ''));
-const projectRedirects = Object.fromEntries([...projectSlugs, 'the-climb'].map((slug) => [`/portfolio/${slug}`, '/portfolio/']));
+const projectRedirects = Object.fromEntries([...projectSlugs, 'the-climb', 'pathfinder-abomination-vaults'].map((slug) => [`/portfolio/${slug}`, '/portfolio/']));
 // The sources of a page, for its date in the sitemap.
 const DATA = ['src/content/projects', 'src/config.ts'];
 /** @type {Record<string, string[]>} */

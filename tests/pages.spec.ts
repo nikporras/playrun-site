@@ -19,7 +19,6 @@ const PAGES = [
       "Lou's Lagoon",
       'Hello Sunshine',
       'Vaewolf',
-      'Pathfinder: Abomination Vaults',
       'Guildford Castle VR',
       'Londinium: AD 215',
       'Ghostbusters: Rise of the Ghost Lord',
@@ -214,7 +213,7 @@ test('every card has a logo or its icon, the labels and one store button in a ne
       };
     }),
   );
-  expect(cards.length).toBe(20);
+  expect(cards.length).toBe(19);
   for (const c of cards) {
     expect(c.titleIsLink, `${c.title}: the title is not a link`).toBe(false);
     expect(c.links, `${c.title}: one link per card`).toBe(1);
@@ -239,7 +238,6 @@ test('every card has a logo or its icon, the labels and one store button in a ne
   }
   // unreleased titles list only the platforms with a store page
   const byTitle = Object.fromEntries(cards.map((c) => [c.title, c]));
-  expect(byTitle['Pathfinder: Abomination Vaults'].platforms).toBe('PC (Steam)');
   expect(byTitle['Londinium: AD 215'].platforms).toBe('PC VR (Steam)');
   expect(byTitle['Vaewolf'].platforms).not.toMatch(/Switch/);
   expect(byTitle['Gang of Frogs'].platforms).toBe('PC (Steam)');
@@ -444,7 +442,7 @@ test('every page has its own title and description, the same in the og and Twitt
   const expected: Record<string, [string, string]> = {
     '/': ['Nicolás Porras, Game QA Tester in London | PlayRun', 'Game QA portfolio of Nicolás Porras in London: testing console, PC and VR games since 2021, from compliance (CQA) to release, including two QA lead roles.'],
     '/about/': ['About Nicolás Porras, game QA tester in London: skills, platforms and story', 'Nicolás Porras is a game QA tester in London: the five areas he tests, the platforms, headsets and tools he tests with, his story, and quick facts and answers.'],
-    '/portfolio/': ["Games I've tested, QA portfolio | Nicolás Porras", "The 20 games Nicolás Porras has tested since 2021, from Cyberpunk 2077 and NBA 2K21 to VR titles at nDreams and Historic VR, with his part in each."],
+    '/portfolio/': ["Games I've tested, QA portfolio | Nicolás Porras", "The 19 games Nicolás Porras has tested since 2021, from Cyberpunk 2077 and NBA 2K21 to VR titles at nDreams and Historic VR, with his part in each."],
     '/qa-lab/': ['Inside my QA Lab: how Nicolás Porras tests, live on this site', 'How I test, shown on this site: live checks on your device, a test plan for Bug Sweep and two real bug reports from building it.'],
     '/contact/': ['Contact | Nicolás Porras, game QA tester', 'Get in touch with Nicolás Porras, a game QA tester in London, about networking, opportunities, a game QA question or just to say hello.'],
     '/privacy/': ['Privacy notice | Nicolás Porras', ''],
@@ -625,3 +623,33 @@ for (const path of ['/', '/qa-lab/']) {
     expect(worst.min, `the lowest: "${worst.who}"`).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+// A title taken off the site is gone from everything that is built: no page, llms.txt, sitemap,
+// structured data or image names it. Only its old address stays, as a redirect to the Games page.
+test('a removed title appears nowhere in the build: only its old address stays, as a redirect', { tag: ['@pages'] }, async ({ request }) => {
+  const slug = 'pathfinder-abomination-vaults';
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else files.push(path);
+    }
+  };
+  walk('dist');
+  expect(files.length).toBeGreaterThan(20);
+  const kept = [join('dist', 'portfolio', slug, 'index.html'), join('dist', 'portfolio', `${slug}.html`)];
+  for (const k of kept) expect(files, k).toContain(k);
+  for (const f of files) {
+    if (!kept.includes(f)) expect(f, 'no file carries its name').not.toMatch(/pathfinder|abomination/i);
+    if (!kept.includes(f) && /\.(html|txt|xml|json|js|css|svg)$/.test(f)) expect(readFileSync(f, 'utf8'), f).not.toMatch(/pathfinder|abomination/i);
+  }
+  for (const address of [`/portfolio/${slug}/`, `/portfolio/${slug}.html`]) {
+    const res = await request.get(address, { maxRedirects: 0 });
+    expect(res.status(), address).toBe(200);
+    const html = await res.text();
+    expect(html, address).toMatch(/http-equiv="refresh"[^>]*url=\/portfolio\/?"?/);
+    expect(html, address).toMatch(/<meta name="robots" content="noindex/);
+  }
+  expect(await (await request.get('/sitemap-0.xml')).text()).not.toContain(slug);
+});

@@ -39,8 +39,6 @@ const LOGOS = {
   'londinium-ad-215': 'HVR_secondary_white-gold.png', // the studio logo, as on Guildford Castle VR
   'lous-lagoon': 'LOU-Logo-4K.png',
   'nba-2k21': 'NBA 2K21 Logo.png',
-  // (its fine texture made a heavy file: hard edges keep the shape at a fraction of the weight)
-  'pathfinder-abomination-vaults': ['pav-logo.png', { tight: 0.5 }],
   'space-pirate-trainer': ['SPT_logo_FatReadableWhite.png', { luma: [0.3, 0.8], trim: false }], // the press kit's flat white logo (i-illusions.com/game-assets); its frame runs to the file's edge
   synapse: 'synapse-logo-white.png',
   'the-climb-2': 'the-climb-2-logo-from-site.svg',

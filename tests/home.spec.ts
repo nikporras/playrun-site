@@ -705,7 +705,7 @@ test.describe('Home', () => {
     await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
     const seq = page.locator('.ticker__seq').first();
     const marks = seq.locator('.wall__mark');
-    expect(await marks.count()).toBe(18);
+    expect(await marks.count()).toBe(17);
     // no links, nothing focusable, no pointer: the logos are pictures named by their alt text
     expect(await page.locator('.ticker a, .ticker [tabindex]:not([tabindex="-1"]), .ticker button:not([data-ticker-pause])').count()).toBe(0);
     const names = await marks.evaluateAll((els) => els.map((el) => el.querySelector('img')?.getAttribute('alt') || el.textContent?.replace(/\s+/g, ' ').trim() || ''));
@@ -713,7 +713,7 @@ test.describe('Home', () => {
     expect(names).toContain('The Climb 2');
     expect(names).toContain('Fracked');
     expect(names, 'Londinium shares the Historic VR logo, so it is not on the ticker').not.toContain('Londinium: AD 215');
-    expect(new Set(names).size).toBe(18);
+    expect(new Set(names).size).toBe(17);
     expect(names, 'Space Pirate Trainer: its only official logo is an outline, so it stays off the ticker').not.toContain('Space Pirate Trainer');
     expect(names.every((n) => n.length > 0), 'every mark is named').toBe(true);
     // (not a link: no pointer hand; with motion the row shows it can be grabbed and dragged)
@@ -1053,7 +1053,7 @@ test.describe('Home', () => {
     expect(vr).toContain('londinium-ad-215.md');
     const leads = (readFileSync(join(process.cwd(), 'src/config.ts'), 'utf8').match(/lead: true/g) ?? []).length;
     expect(leads).toBe(2);
-    await expect(real).toHaveText([/5\+\s*years in QA/, /6\s*companies/, /20\s*games/, new RegExp(`${vr.length}\\s*VR games`), /12\s*platforms/, new RegExp(`${leads}\\s*QA lead roles`)]);
+    await expect(real).toHaveText([/5\+\s*years in QA/, /6\s*companies/, /19\s*games/, new RegExp(`${vr.length}\\s*VR games`), /12\s*platforms/, new RegExp(`${leads}\\s*QA lead roles`)]);
     // the copies that make the loop are out of the accessibility tree
     await expect(page.locator('.drum__clone')).toHaveCount(12);
     expect(await page.locator('.drum__clone:not([aria-hidden="true"])').count()).toBe(0);
@@ -1391,7 +1391,7 @@ test.describe('Home', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('.hero__value')).toBeVisible();
-    await expect(page.locator('.ticker__seq').first().locator('.wall__mark')).toHaveCount(18);
+    await expect(page.locator('.ticker__seq').first().locator('.wall__mark')).toHaveCount(17);
     await expect(page.getByRole('button', { name: /the logos/ })).toBeHidden();
     await expect(page.locator('.drum__row:not(.drum__clone)')).toHaveCount(6);
     await expect(page.locator('.drum__row:not(.drum__clone)').first()).toContainText('5+');
